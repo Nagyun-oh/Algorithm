@@ -1,51 +1,62 @@
-import java.util.Queue;
-import java.util.ArrayDeque;
+import java.util.*;
 
-// bfs 로 풀면됨
+// 최단경로 문제 -> BFS
+// maps
+// 에서 0:벽 , 1: 길
 class Solution {
+    int[][] direct= {
+        {-1,0},
+        {1,0},
+        {0,-1},
+        {0,1}
+    };
+    
+    static class info{
+        int y;
+        int x;
+        int count;
+        
+        info(int y,int x,int count){
+            this.y = y;
+            this.x = x;
+            this.count = count;
+        }
+    }
+      
     public int solution(int[][] maps) {
+        
         int n = maps.length;
         int m = maps[0].length;
         
-        int direct[][] = {{-1,0},{1,0},{0,-1},{0,1}}; // 상,하,좌,우
         boolean[][] visited = new boolean[n][m];
         
-        // 1) 큐 생성 {d}
-        Queue<int[]> q = new ArrayDeque<>();
-        q.offer(new int[]{0,0,1}); // {y,x,이동거리}
-        visited[0][0] = true;
+        Queue<info> queue = new ArrayDeque<>();
+        queue.offer(new info(0,0,1)); // 처음 시작 위치는 1,1
         
-        // 2) bfs 순회 및 최단거리 찾기
-        while(!q.isEmpty()){
+        while(!queue.isEmpty()){
+            info current = queue.poll();
+            int y = current.y;
+            int x= current.x;
+            int count = current.count;
             
-            int[] current = q.poll();
-            int y = current[0];
-            int x = current[1];
-            int distance = current[2];
-            
-            // bfs는 도착하는 순간 최단거리
-            if(y==n-1 && x ==m-1){
-                return distance;
+            if(y== n-1 && x== m-1){
+                return count;
             }
             
-            // 벽이 없는 곳으로만 이동 가능
             for(int i=0;i<4;i++){
-                int dy = y+direct[i][0];
-                int dx = x+direct[i][1];
+                int ny = y+ direct[i][0];
+                int nx = x+ direct[i][1];
                 
-                // 경계 체크
-                if(dy<0 || dy>=n || dx<0 || dx>=m){
-                    continue;
+                if(ny<0 || ny>=n || nx<0 || nx>=m) continue; // 경계 체크
+                
+                if(!visited[ny][nx] && maps[ny][nx]==1){
+                    visited[ny][nx] = true;
+                    queue.offer(new info(ny,nx,count+1));
                 }
                 
-                // 벽이 없고, 방문하지 않았다면 이동
-                if(maps[dy][dx] == 1 && !visited[dy][dx]){
-                    visited[dy][dx] = true;
-                    q.offer(new int[]{dy,dx,distance+1});
-                }
-            }
+            }             
         }
-        return -1;
+    
+        return -1; // 상대 팀 진영에 도착할 수 없는 경우
     }
-     
 }

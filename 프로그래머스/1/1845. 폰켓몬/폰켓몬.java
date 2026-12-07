@@ -14,9 +14,10 @@ class Solution {
         // 2) nums.length/2 만큼만 반복하여 포켓몬을 고른다.
         int N = nums.length / 2;
         
-        if(set.size() >= N) return N;
-        else return set.size();
+        //if(set.size() >= N) return N;
+        // else return set.size();
         
+        return Math.min(set.size(), N);
     }
 }
 

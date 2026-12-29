@@ -1,0 +1,17 @@
+-- 코드를 작성해주세요
+SELECT
+    ID,
+    CASE
+        WHEN RN <= TOTAL * 0.25 THEN 'CRITICAL'
+        WHEN RN <= TOTAL * 0.50 THEN 'HIGH'
+        WHEN RN <= TOTAL * 0.75 THEN 'MEDIUM'
+        ELSE 'LOW'
+    END AS COLONY_NAME
+FROM(
+    SELECT
+        ID,
+        RANK() OVER (ORDER BY SIZE_OF_COLONY DESC) AS RN,
+        COUNT(*) OVER() AS TOTAL
+    FROM ECOLI_DATA
+) A
+ORDER BY ID ASC;

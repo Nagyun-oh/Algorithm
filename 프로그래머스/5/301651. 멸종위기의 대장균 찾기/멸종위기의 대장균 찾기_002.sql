@@ -1,0 +1,30 @@
+-- 코드를 작성해주세요
+WITH RECURSIVE GENERATION_TABLE AS (
+    -- 초기 쿼리
+    SELECT
+        ID,
+        PARENT_ID,
+        1 AS GENERATION
+    FROM ECOLI_DATA
+    WHERE PARENT_ID IS NULL
+    
+    UNION ALL -- 각 단계의 결과 누적
+
+    -- 재귀 쿼리 (다음 세대)
+    SELECT
+        E.ID,
+        E.PARENT_ID,
+        G.GENERATION+1
+    FROM ECOLI_DATA E
+    JOIN GENERATION_TABLE G ON E.PARENT_ID = G.ID    
+)
+
+-- 자식이 없는 대장균을 세대별로 집계
+SELECT
+    COUNT(*) AS COUNT,
+    G.GENERATION
+FROM GENERATION_TABLE G
+LEFT JOIN ECOLI_DATA E ON G.ID = E.PARENT_ID
+WHERE E.ID IS NULL
+GROUP BY G.GENERATION
+ORDER BY G.GENERATION ASC;
